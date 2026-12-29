@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Aesthetics Wiki — Liquid Glass</title>
+  <style>
+    :root {
+      --bg-base: #07070d;
+      --bg-elev: rgba(255, 255, 255, 0.06);
+      --glass-bg: rgba(255, 255, 255, 0.075);
+      --glass-bg-strong: rgba(20, 20, 32, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+      --text-primary: #f5f6fa;
+      --text-secondary: rgba(245, 246, 250, 0.68);
+      --text-muted: rgba(245, 246, 250, 0.45);
+      --accent: #a78bfa;
+      --accent-2: #60a5fa;
+      --accent-3: #f472b6;
+      --shadow-soft: 0 12px 36px rgba(0, 0, 0, 0.42);
+      --shadow-glow: 0 8px 28px rgba(167, 139, 250, 0.24);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 15px;
+      --radius-pill: 999px;
+      --blur: blur(22px) saturate(160%);
+      --blur-heavy: blur(32px) saturate(180%);
+      --nav-height: 70px;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+      --safe-top: env(safe-area-inset-top, 12px);
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #eef1f8;
+      --bg-elev: rgba(255, 255, 255, 0.52);
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg-strong: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-highlight: rgba(255, 255, 255, 0.95);
+      --text-primary: #141524;
+      --text-secondary: rgba(20, 21, 36, 0.70);
+      --text-muted: rgba(20, 21, 36, 0.48);
+      --accent: #6d28d9;
+      --accent-2: #2563eb;
+      --accent-3: #db2777;
+      --shadow-soft: 0 12px 32px rgba(45, 52, 95, 0.14);
+      --shadow-glow: 0 8px 24px rgba(109, 40, 217, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Wallpaper Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: linear-gradient(rgba(7, 7, 13, 0.28), rgba(7, 7, 13, 0.36)), url("bg.jpg") center/cover no-repeat;
+    }
+
+    .orb {
+      display: none;
+    }
+
+    [data-theme="light"] .orb {
+      opacity: 0.36;
+      filter: blur(85px);
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #7c3aed, transparent 70%);
+      top: -80px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, #2563eb, transparent 70%);
+      bottom: 12%;
+      right: -90px;
+      animation-delay: -6s;
+    }
+    .orb-3 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #ec4899, transparent 70%);
+      top: 42%;
+      left: 25%;
+      animation-delay: -11s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(28px, -24px) scale(1.08); }
+      100% { transform: translate(-18px, 32px) scale(0.95); }
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: calc(var(--safe-top) + 8px) 16px calc(var(--nav-height) + var(--safe-bottom) + 28px);
+    }
+
+    /* Liquid Glass Surface */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .glass-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: var(--blur-heavy);
+      -webkit-backdrop-filter: var(--blur-heavy);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: var(--shadow-glow);
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform var(--transition), background var(--transition);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 46px;
+      border-radius: var(--radius-pill);
+      padding: 0 46px 0 44px;
+      font-size: 14.5px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-glow), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.12);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: none;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: viewFade 0.28s ease;
+    }
+    .view.active {
+      display: block;
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+
+    .section-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-action {
+      font-size: 12.5px;
+      color: var(--accent);
+      background: none;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Hero Featured Card */
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      min-height: 210px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: var(--shadow-soft);
+      transition: transform var(--transition);
+    }
+
+    .hero-card:active {
+      transform: scale(0.985);
+    }
+
+    .hero-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.24);
+      letter-spacing: 0.03em;
+    }
+
+    .hero-fav {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.4);
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      line-height: 1.42;
+      color: rgba(255,255,255,0.88);
+      margin: 0 0 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    /* Random Discovery Banner */
+    .random-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-radius: var(--radius-lg);
+      margin-top: 14px;
+      cursor: pointer;
+      transition: transform var(--transition);
+    }
+    .random-banner:active {
+      transform: scale(0.98);
+    }
+
+    .random-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Horizontal Scroller */
+    .h-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .h-scroll::-webkit-scrollbar { display: none; }
+
+    /* Cards */
+    .mini-card {
+      flex: 0 0 156px;
+      scroll-snap-align: start;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition);
+    }
+    .mini-card:active { transform: scale(0.96); }
+
+    .card-art {
+      height: 112px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-art-emoji {
+      font-size: 36px;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,0.32));
+      z-index: 1;
+    }
+
+    .card-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.42), transparent 55%);
+    }
+
+    .card-body {
+      padding: 10px 11px 12px;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0 0 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-cat {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .cat-card {
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .cat-card:active { transform: scale(0.96); }
+
+    .cat-icon {
+      font-size: 24px;
+    }
+    .cat-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .cat-count {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Filter Chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Detail Modal Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .detail-sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 102%);
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 30px 30px 0 0;
+      z-index: 100;
+      padding: 0 0 calc(var(--safe-bottom) + 28px);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      scrollbar-width: none;
+    }
+    .detail-sheet::-webkit-scrollbar { display: none; }
+    .detail-sheet.open {
+      transform: translate(-50%, 0);
+    }
+
+    .sheet-hero {
+      position: relative;
+      height: 220px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.48);
+      margin: 0 auto 10px;
+    }
+
+    .sheet-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sheet-content {
+      padding: 18px 18px 8px;
+    }
+
+    .detail-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+    }
+
+    .detail-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin: 0 0 16px;
+    }
+
+    .info-block {
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .info-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .palette-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.22);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.92);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+      cursor: pointer;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .tag {
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+
+    .tag.link {
+      cursor: pointer;
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 6px;
+    }
+
+    .btn-primary {
+      height: 44px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-ghost {
+      height: 44px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Moodboard */
+    .moodboard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mood-tile {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      border-radius: var(--radius-lg);
+    }
+
+    /* Floating Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--safe-bottom) + 10px);
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 444px;
+      height: 62px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+      z-index: 50;
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 46px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .nav-item .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+
+    [data-theme="light"] .nav-item.active {
+      background: rgba(109, 40, 217, 0.12);
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 12px);
+      left: 50%;
+      transform: translate(-50%, -80px);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .attribution {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+    .attribution a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* Modern Editorial Reader Styling */
+    .reader-article {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text-secondary);
+      padding: 4px 2px 18px;
+      overflow-x: hidden;
+    }
+    .reader-article p {
+      margin: 0 0 14px;
+    }
+    .reader-article h2, .reader-article h3 {
+      color: var(--text-primary);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 22px 0 10px;
+      line-height: 1.25;
+    }
+    .reader-article h2 {
+      font-size: 19px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.28);
+    }
+    .reader-article h3 {
+      font-size: 16px;
+      color: var(--accent);
+    }
+    .reader-article ul, .reader-article ol {
+      padding-left: 18px;
+      margin: 0 0 14px;
+    }
+    .reader-article li {
+      margin-bottom: 6px;
+    }
+    .reader-article img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 18px;
+      margin: 12px 0;
+      display: block;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+    }
+    .reader-article .portable-infobox {
+      background: var(--glass-bg) !important;
+      border: 1px solid var(--glass-border) !important;
+      border-radius: 22px !important;
+      padding: 14px !important;
+      margin: 0 0 18px !important;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+    .reader-article .pi-title {
+      display: none !important;
+    }
+    .reader-article .pi-header {
+      font-size: 11px !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.08em !important;
+      color: var(--accent) !important;
+      font-weight: 700 !important;
+      margin: 12px 0 6px !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+    }
+    .reader-article .pi-data {
+      display: grid !important;
+      grid-template-columns: 110px 1fr !important;
+      gap: 8px !important;
+      padding: 7px 0 !important;
+      border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+      font-size: 13px !important;
+      background: transparent !important;
+    }
+    .reader-article .pi-data-label {
+      color: var(--text-muted) !important;
+      font-weight: 600 !important;
+    }
+    .reader-article .pi-data-value {
+      color: var(--text-primary) !important;
+    }
+    .reader-article .pi-image-caption, .reader-article figcaption {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      margin: -4px 0 10px;
+    }
+    .reader-article blockquote {
+      margin: 14px 0;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--glass-bg);
+      border-radius: 0 14px 14px 0;
+      font-style: italic;
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div>
+          <div class="brand-title">Aesthetics Wiki</div>
+          <div class="brand-sub">Liquid Glass Edition</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="randomTopBtn" title="Random Aesthetic" aria-label="Random Aesthetic">🎲</button>
+        <button class="icon-btn" id="themeToggle" title="Toggle Theme" aria-label="Toggle Theme">☀️</button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input glass"
+        placeholder="Search aesthetics, moods, colors, eras..."
+        autocomplete="off"
+      />
+      <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+    </div>
+
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div id="heroContainer"></div>
+
+      <div class="random-banner glass" id="randomBanner">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Feeling curious?</div>
+          <div style="font-size:12px;color:var(--text-muted);">Jump into a random visual subculture</div>
+        </div>
+        <button class="random-btn" type="button">Surprise Me</button>
+      </div>
+
+      <div class="section-head">
+        <div class="section-title">Trending Aesthetics</div>
+        <button class="section-action" data-goto="explore">See all →</button>
+      </div>
+      <div class="h-scroll" id="trendingRow"></div>
+
+      <div class="section-head">
+        <div class="section-title">Recently Explored</div>
+        <button class="section-action" id="clearHistoryBtn">Clear</button>
+      </div>
+      <div class="h-scroll" id="recentRow"></div>
+
+      <div class="section-head">
+        <div class="section-title">Browse Categories</div>
+        <button class="section-action" data-goto="explore">Explore →</button>
+      </div>
+      <div class="grid-2" id="homeCategories"></div>
+
+      <div class="attribution">
+        Reference encyclopedia inspired by
+        <a href="https://aesthetics.fandom.com/wiki/Aesthetics_Wiki" target="_blank" rel="noopener">Aesthetics Wiki (Fandom)</a>.
+        All content links back to its original article.
+      </div>
+    </section>
+
+    <!-- EXPLORE VIEW -->
+    <section id="view-explore" class="view">
+      <div class="section-head" style="margin-top:4px;">
+        <div class="section-title">Explore Encyclopedia</div>
+        <span id="exploreCount" style="font-size:12px;color:var(--text-muted);"></span>
+      </div>
+      <div class="chips" id="categoryChips"></div>
+      <div class="chips" id="sortChips">
+        <button class="chip active" data-sort="popular">Popular</button>
+        <button class="chip" data-sort="alpha">A–Z</button>
+        <button class="chip" data-sort="era">Era</button>
+      </div>
+      <div class="grid-2" id="exploreGrid"></div>
+    </section>
+
+    <!-- SEARCH VIEW -->
+    <section id="view-search" class="view">
+      <div class="section-head" style="margin-top:4px;">
+        <div class="section-title" id="searchHeading">Search Results</div>
+        <span id="searchCount" style="font-size:12px;color:var(--text-muted);"></span>
+      </div>
+      <div class="chips" id="moodSuggestions"></div>
+      <div class="grid-2" id="searchGrid"></div>
+    </section>
+
+    <!-- LIBRARY / PERSONAL VIEW -->
+    <section id="view-library" class="view">
+      <div class="section-head" style="margin-top:4px;">
+        <div class="section-title">Saved Aesthetics</div>
+        <span id="savedCount" style="font-size:12px;color:var(--text-muted);"></span>
+      </div>
+      <div class="grid-2" id="savedGrid"></div>
+
+      <div class="section-head">
+        <div class="section-title">Personal Moodboard</div>
+        <button class="section-action" id="shuffleMoodBtn">Shuffle ✨</button>
+      </div>
+      <div class="glass" style="padding:12px;border-radius:var(--radius-lg);">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">
+          Bookmark aesthetics to auto-curate your liquid glass moodboard.
+        </div>
+        <div class="moodboard-grid" id="moodboardGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Bottom Nav -->
+  <nav class="bottom-nav glass-strong" aria-label="Main navigation">
+    <button class="nav-item active" data-tab="home">
+      <span class="nav-icon">⌂</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-tab="explore">
+      <span class="nav-icon">◈</span>
+      <span>Explore</span>
+    </button>
+    <button class="nav-item" data-tab="search">
+      <span class="nav-icon">⌕</span>
+      <span>Search</span>
+    </button>
+    <button class="nav-item" data-tab="library">
+      <span class="nav-icon">♡</span>
+      <span>Library</span>
+    </button>
+  </nav>
+
+  <!-- Detail Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <aside class="detail-sheet glass-strong" id="detailSheet" aria-modal="true" role="dialog">
+    <div id="detailBody"></div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast glass-strong" id="toast"></div>
+
+  <script>
+    const AESTHETICS = [
+      {
+        id: "cottagecore",
+        name: "Cottagecore",
+        category: "Nature",
+        era: "2010s–Present",
+        emoji: "🌿",
+        trending: true,
+        featured: true,
+        gradient: "linear-gradient(135deg, #2f5233, #768948, #d9c5a0)",
+        desc: "An idealized celebration of rural life, slow living, botanical gardens, homemade bread, and vintage linen comfort.",
+        history: "Gained momentum on Tumblr and Instagram in the late 2010s before surging globally in 2020 as people sought calm, nature-rooted escapism.",
+        characteristics: ["Pastoral nostalgia", "Handcrafted textures", "Soft sunlight", "Botanical prints"],
+        palette: ["#3D5A40", "#7D9B76", "#E8DCC4", "#B57F50"],
+        fashion: "Flowy midi dresses, puff sleeves, embroidered aprons, woven straw hats, knit cardigans, leather mary janes.",
+        music: "Indie folk, acoustic harp, studio Ghibli piano, chamber folk, birdsong ambient.",
+        symbols: ["Mushrooms", "Wildflowers", "Sourdough", "Teacups", "Pressed leaves"],
+        related: ["goblincore", "light-academia", "fairycore"],
+        moods: ["cozy", "nature", "vintage", "calm", "soft"],
+        wiki: "https://aesthetics.fandom.com/wiki/Cottagecore"
+      },
+      {
+        id: "dark-academia",
+        name: "Dark Academia",
+        category: "Academia",
+        era: "2010s–Present",
+        emoji: "🕯️",
+        trending: true,
+        gradient: "linear-gradient(135deg, #1b1512, #4a3525, #8c6d46)",
+        desc: "Romanticized classic literature, candlelit libraries, tweed tailoring, Gothic architecture, and brooding intellectual curiosity.",
+        history: "Emerged on Tumblr in the mid-2010s inspired by classic European boarding schools, 'The Secret History', and classical humanities.",
+        characteristics: ["Moody chiaroscuro", "Old parchment", "Gothic arches", "Intellectual solitude"],
+        palette: ["#1F1916", "#4A3728", "#8B6F4E", "#D6C6B2"],
+        fashion: "Plaid blazers, turtleneck sweaters, pleated wool trousers, leather satchels, oxfords, tortoise glasses.",
+        music: "Classical cello, Chopin nocturnes, dark chamber music, rainy library ambience.",
+        symbols: ["Fountain pens", "Vintage books", "Taper candles", "Espresso", "Antique busts"],
+        related: ["light-academia", "gothic", "vintage"],
+        moods: ["moody", "dark", "cozy", "vintage", "intellectual"],
+        wiki: "https://aesthetics.fandom.com/wiki/Dark_Academia"
+      },
+      {
+        id: "vaporwave",
+        name: "Vaporwave",
+        category: "Internet",
+        era: "2010s",
+        emoji: "🌴",
+        trending: true,
+        gradient: "linear-gradient(135deg, #2d1b69, #e64980, #4cc9f0)",
+        desc: "Surreal 80s and 90s retro-futurism blending mall culture, classical marble busts, pastel sunsets, and glitchy nostalgia.",
+        history: "Born in early 2010s internet microgenre communities as an ironic, dreamy commentary on consumer capitalism and early computing.",
+        characteristics: ["Neon pastel duotones", "VHS scanlines", "Roman statues", "Palm silhouettes"],
+        palette: ["#FF71CE", "#01CDFE", "#05FFA1", "#B967FF"],
+        fashion: "Colorblock windbreakers, graphic tees, visor sunglasses, pastel sneakers, retro sportswear.",
+        music: "Slowed smooth jazz, city pop edits, reverb-drenched synthwave, elevator funk.",
+        symbols: ["Marble busts", "Grid horizons", "Old PC windows", "Palm trees", "Arizona cans"],
+        related: ["cyberpunk", "y2k", "dreamcore"],
+        moods: ["retro", "dreamy", "neon", "nostalgic", "cyber"],
+        wiki: "https://aesthetics.fandom.com/wiki/Vaporwave"
+      },
+      {
+        id: "dreamcore",
+        name: "Dreamcore",
+        category: "Dreamcore",
+        era: "2019–Present",
+        emoji: "☁️",
+        trending: true,
+        gradient: "linear-gradient(135deg, #3a506b, #8ecae6, #f4c2c2)",
+        desc: "Surreal, hazy imagery evoking lucid dreams, half-remembered childhood places, floating clouds, and gentle uncanny stillness.",
+        history: "Coined in online art communities around 2019–2020 alongside liminal space photography and weirdcore edits.",
+        characteristics: ["Soft bloom glow", "Empty skies", "Floating text", "Lucid nostalgia"],
+        palette: ["#6D8EA0", "#B8D8E8", "#F7CAD0", "#E9D8FD"],
+        fashion: "Oversized pastels, sheer tulle layers, dreamy knits, soft white sneakers, subtle sparkles.",
+        music: "Ambient pads, music box melodies, slowed lo-fi, ethereal shoegaze.",
+        symbols: ["Clouds", "Floating eyes", "Doors in fields", "Pastel hills", "Sparkles"],
+        related: ["weirdcore", "liminal", "vaporwave"],
+        moods: ["dreamy", "surreal", "soft", "nostalgic", "calm"],
+        wiki: "https://aesthetics.fandom.com/wiki/Dreamcore"
+      },
+      {
+        id: "weirdcore",
+        name: "Weirdcore",
+        category: "Weirdcore",
+        era: "2010s–Present",
+        emoji: "👁️",
+        gradient: "linear-gradient(135deg, #16161d, #5b2333, #8f9491)",
+        desc: "Lo-fi digital art emphasizing disorientation, amateur camera grain, uncanny empty hallways, and cryptic text overlays.",
+        history: "Evolved from early 2000s imageboards, creepypasta culture, and amateur flash photography nostalgia.",
+        characteristics: ["Heavy compression", "Uncanny perspective", "Cryptic captions", "Liminal dread"],
+        palette: ["#1C1C24", "#6E2594", "#A4B8C4", "#D90429"],
+        fashion: "Mismatched thrifted layers, graphic oddities, utility bags, stark monochrome accents.",
+        music: "Bitcrushed ambient, distorted chimes, dissonant lo-fi loops.",
+        symbols: ["Eyes", "Hallways", "CRT static", "Low-res arrows", "Checkered floors"],
+        related: ["dreamcore", "cyberpunk", "dark-academia"],
+        moods: ["surreal", "dark", "eerie", "retro", "internet"],
+        wiki: "https://aesthetics.fandom.com/wiki/Weirdcore"
+      },
+      {
+        id: "y2k",
+        name: "Y2K",
+        category: "Retro",
+        era: "1997–2004",
+        emoji: "💿",
+        trending: true,
+        gradient: "linear-gradient(135deg, #0f172a, #3b82f6, #cbd5e1)",
+        desc: "Chrome optimism, translucent gadgets, metallic fabrics, icy blues, and the futuristic pop energy of the turn of the millennium.",
+        history: "Defined by late-90s tech optimism, early internet design, sci-fi cinema, and 2000s pop music icons.",
+        characteristics: ["Liquid chrome", "Translucent plastics", "Curved typography", "Iridescent shine"],
+        palette: ["#0EA5E9", "#C0C7D1", "#E879F9", "#1E293B"],
+        fashion: "Baby tees, low-rise cargos, metallic puffers, wrap-around shades, platform sneakers.",
+        music: "2000s pop, eurodance, UK garage, glossy R&B, trance.",
+        symbols: ["CDs", "Flip phones", "Silver blobs", "Butterflies", "Mini bags"],
+        related: ["cyberpunk", "vaporwave", "minimalism"],
+        moods: ["retro", "futuristic", "glossy", "bold", "cyber"],
+        wiki: "https://aesthetics.fandom.com/wiki/Y2K"
+      },
+      {
+        id: "cyberpunk",
+        name: "Cyberpunk",
+        category: "Cyber",
+        era: "1980s–Present",
+        emoji: "🌆",
+        gradient: "linear-gradient(135deg, #090b1a, #00c6ff, #ff007f)",
+        desc: "High-tech, low-life nocturnal metropolises drenched in neon rain, holographic billboards, and sleek dystopian grit.",
+        history: "Rooted in 1980s speculative fiction ('Neuromancer', 'Blade Runner') and expanded through anime, games, and streetwear.",
+        characteristics: ["Neon reflections", "Wet asphalt", "Techwear utility", "Dense skylines"],
+        palette: ["#050714", "#00F0FF", "#FF007F", "#FCEE09"],
+        fashion: "Waterproof shell jackets, cargo straps, reflective trim, combat boots, visor eyewear.",
+        music: "Darksynth, industrial techno, glitch hop, futuristic ambient.",
+        symbols: ["Neon signs", "Cybernetics", "Rainy streets", "Holograms", "Terminals"],
+        related: ["y2k", "vaporwave", "minimalism"],
+        moods: ["cyber", "dark", "neon", "futuristic", "bold"],
+        wiki: "https://aesthetics.fandom.com/wiki/Cyberpunk"
+      },
+      {
+        id: "light-academia",
+        name: "Light Academia",
+        category: "Academia",
+        era: "2010s–Present",
+        emoji: "📜",
+        gradient: "linear-gradient(135deg, #d7c9b8, #f2e9dc, #a68a64)",
+        desc: "Warm sunlit courtyards, cream linen shirts, poetry notebooks, museum afternoons, and gentle romantic optimism.",
+        history: "A brighter counterpart to Dark Academia focusing on curiosity, art history, daylight study, and warmth.",
+        characteristics: ["Sunlit neutrals", "Soft film grain", "Classical art", "Open notebooks"],
+        palette: ["#F5EFE6", "#E2D3BE", "#B09B71", "#6C584C"],
+        fashion: "Beige trench coats, linen button-downs, loafers, sweater vests, pearl studs.",
+        music: "Soft piano waltzes, French indie, baroque strings, acoustic café playlists.",
+        symbols: ["Coffee cups", "Sunbeams", "Letters", "Silk ribbons", "Oil paintings"],
+        related: ["dark-academia", "cottagecore", "minimalism"],
+        moods: ["cozy", "calm", "soft", "vintage", "intellectual"],
+        wiki: "https://aesthetics.fandom.com/wiki/Light_Academia"
+      },
+      {
+        id: "minimalism",
+        name: "Minimalism",
+        category: "Minimalism",
+        era: "1960s–Present",
+        emoji: "◻️",
+        gradient: "linear-gradient(135deg, #1f2428, #6b7280, #e5e7eb)",
+        desc: "Intentional simplicity anchored in negative space, balanced geometry, quiet monochrome tones, and refined functionality.",
+        history: "Inspired by Bauhaus, Japanese Zen design, Scandinavian interiors, and modernist architecture.",
+        characteristics: ["Clean grid lines", "Negative space", "Tactile matte surfaces", "Restraint"],
+        palette: ["#111315", "#6B7280", "#D1D5DB", "#F9FAFB"],
+        fashion: "Tailored neutral basics, crisp cotton tees, structured wool coats, sleek leather sneakers.",
+        music: "Ambient piano, microhouse, soft electronica, quiet jazz.",
+        symbols: ["Monoliths", "Ceramic vases", "Clean desks", "Glassware", "Geometric arches"],
+        related: ["light-academia", "y2k", "vintage"],
+        moods: ["calm", "clean", "modern", "soft"],
+        wiki: "https://aesthetics.fandom.com/wiki/Minimalism"
+      },
+      {
+        id: "goblincore",
+        name: "Goblincore",
+        category: "Nature",
+        era: "2019–Present",
+        emoji: "🍄",
+        gradient: "linear-gradient(135deg, #2b2d22, #5c6b47, #9a7b4f)",
+        desc: "A joyful embrace of the earthy, mossy, and wonderfully imperfect side of nature—frogs, shiny trinkets, and forest floors.",
+        history: "Grew alongside Cottagecore online as a playful, slightly chaotic appreciation for wild woodland textures.",
+        characteristics: ["Mossy textures", "Earth tones", "Foraged trinkets", "Cozy clutter"],
+        palette: ["#2E3323", "#5F6F52", "#A98467", "#DDE5B6"],
+        fashion: "Oversized moss sweaters, corduroy overalls, muddy boots, patchwork totes, brass rings.",
+        music: "Folk punk, woodland harp, gentle rain sounds, indie acoustic.",
+        symbols: ["Toadstools", "Snails", "Moss", "Brass keys", "Acorns"],
+        related: ["cottagecore", "fairycore", "dark-academia"],
+        moods: ["nature", "cozy", "earthy", "playful"],
+        wiki: "https://aesthetics.fandom.com/wiki/Goblincore"
+      },
+      {
+        id: "fairycore",
+        name: "Fairycore",
+        category: "Fashion",
+        era: "2010s–Present",
+        emoji: "🦋",
+        gradient: "linear-gradient(135deg, #5a6f5e, #c7b8ea, #f7d6e0)",
+        desc: "Delicate ethereal fantasy inspired by enchanted meadows, gossamer wings, dewdrops, pastel blossoms, and quiet magic.",
+        history: "Blended cottagecore escapism with Y2K fairy-grunge and classic folklore imagery on TikTok and Pinterest.",
+        characteristics: ["Sheer shimmer", "Soft bokeh", "Floral delicacy", "Whimsical glow"],
+        palette: ["#A3C1AD", "#D8C8F0", "#F7D1CD", "#FDFCDC"],
+        fashion: "Corset tops, layered chiffon skirts, lace sleeves, butterfly clips, ballet flats.",
+        music: "Dream pop, Celtic harp, ethereal vocals, forest flute.",
+        symbols: ["Wings", "Dewdrops", "Daisies", "Crystals", "Ribbon"],
+        related: ["cottagecore", "dreamcore", "goblincore"],
+        moods: ["dreamy", "soft", "nature", "magical"],
+        wiki: "https://aesthetics.fandom.com/wiki/Fairycore"
+      },
+      {
+        id: "vintage",
+        name: "Vintage / Retro",
+        category: "Vintage",
+        era: "1940s–1990s",
+        emoji: "📻",
+        gradient: "linear-gradient(135deg, #3c2f2f, #be9b7b, #854442)",
+        desc: "Warm analog nostalgia celebrating vinyl records, film photography, classic diners, tailored silhouettes, and timeless craft.",
+        history: "A continuously evolving appreciation for past decades' design, music, and everyday material culture.",
+        characteristics: ["Warm film grain", "Analog hardware", "Classic typography", "Muted pigments"],
+        palette: ["#4B3832", "#854442", "#BE9B7B", "#FFF4E6"],
+        fashion: "High-waist denim, leather jackets, silk scarves, loafers, retro sunglasses.",
+        music: "Classic soul, vinyl jazz, 70s rock, bossa nova, 80s new wave.",
+        symbols: ["Film cameras", "Vinyl LPs", "Typewriters", "Rotary phones", "Postcards"],
+        related: ["dark-academia", "y2k", "vaporwave"],
+        moods: ["vintage", "retro", "nostalgic", "cozy"],
+        wiki: "https://aesthetics.fandom.com/wiki/Vintage"
+      }
+    ];
+
+    const CATEGORIES = [
+      { id: "All", name: "All", icon: "✨" },
+      { id: "Nature", name: "Nature", icon: "🌿" },
+      { id: "Academia", name: "Academia", icon: "📚" },
+      { id: "Internet", name: "Internet", icon: "🌐" },
+      { id: "Dreamcore", name: "Dreamcore", icon: "☁️" },
+      { id: "Weirdcore", name: "Weirdcore", icon: "👁️" },
+      { id: "Retro", name: "Retro", icon: "💿" },
+      { id: "Cyber", name: "Cyber", icon: "🌆" },
+      { id: "Fashion", name: "Fashion", icon: "🦋" },
+      { id: "Minimalism", name: "Minimalism", icon: "◻️" },
+      { id: "Vintage", name: "Vintage", icon: "📻" }
+    ];
+
+    const MOOD_SUGGESTIONS = ["cozy", "dreamy", "dark", "retro", "nature", "cyber", "soft", "vintage", "neon", "calm"];
+
+    // Safe storage helper (works even when localStorage is blocked in sandboxed WebViews)
+    const memoryStore = {};
+    const safeStorage = {
+      get(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
+        }
+      },
+      set(key, value) {
+        memoryStore[key] = value;
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) {
+          // ignore storage quota / sandbox errors
+        }
+      }
+    };
+
+    function safeParseJSON(raw, fallback) {
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    // Persistent State
+    const STORAGE_KEYS = {
+      saved: "aw_saved_v1",
+      recent: "aw_recent_v1",
+      theme: "aw_theme_v1"
+    };
+
+    let state = {
+      tab: "home",
+      category: "All",
+      sort: "popular",
+      query: "",
+      saved: safeParseJSON(safeStorage.get(STORAGE_KEYS.saved, '["cottagecore","vaporwave","dreamcore"]'), ["cottagecore", "vaporwave", "dreamcore"]),
+      recent: safeParseJSON(safeStorage.get(STORAGE_KEYS.recent, '["dark-academia","y2k"]'), ["dark-academia", "y2k"]),
+      theme: safeStorage.get(STORAGE_KEYS.theme, "dark") === "light" ? "light" : "dark"
+    };
+
+    function persist() {
+      safeStorage.set(STORAGE_KEYS.saved, JSON.stringify(state.saved));
+      safeStorage.set(STORAGE_KEYS.recent, JSON.stringify(state.recent));
+      safeStorage.set(STORAGE_KEYS.theme, state.theme);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 1900);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggle").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function getById(id) {
+      return AESTHETICS.find(a => a.id === id);
+    }
+
+    function toggleSave(id, e) {
+      if (e) e.stopPropagation();
+      const idx = state.saved.indexOf(id);
+      if (idx >= 0) {
+        state.saved.splice(idx, 1);
+        showToast("Removed from Library");
+      } else {
+        state.saved.unshift(id);
+        showToast("Saved to Library ♡");
+      }
+      persist();
+      renderAll();
+      if (currentDetailId === id) openDetail(id, false);
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById(`view-${tab}`);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      if (tab === "home") renderHome();
+      if (tab === "explore") renderExplore();
+      if (tab === "search") renderSearch();
+      if (tab === "library") renderLibrary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function createMiniCard(item) {
+      const el = document.createElement("article");
+      el.className = "mini-card glass";
+      const art = item.image
+        ? `<img src="${item.image}" alt="${item.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" />`
+        : `<span class="card-art-emoji">${item.emoji}</span>`;
+      el.innerHTML = `
+        <div class="card-art" style="background:${item.gradient}">
+          ${art}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${item.name}</div>
+          <div class="card-cat">${item.category} · ${item.era.split("–")[0]}</div>
+        </div>
+      `;
+      el.addEventListener("click", () => openDetail(item.id));
+      return el;
+    }
+
+    function createGridCard(item) {
+      const isSaved = state.saved.includes(item.id);
+      const el = document.createElement("article");
+      el.className = "glass";
+      el.style.borderRadius = "20px";
+      el.style.overflow = "hidden";
+      el.style.cursor = "pointer";
+      const art = item.image
+        ? `<img src="${item.image}" alt="${item.name}" loading="lazy" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" />`
+        : `<span class="card-art-emoji">${item.emoji}</span>`;
+      el.innerHTML = `
+        <div class="card-art" style="background:${item.gradient};height:122px;">
+          ${art}
+          <button class="hero-fav" style="width:30px;height:30px;font-size:13px;top:9px;right:9px;" aria-label="Save">${isSaved ? "♥" : "♡"}</button>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${item.name}</div>
+          <div class="card-cat">${item.category}</div>
+        </div>
+      `;
+      el.querySelector(".hero-fav").addEventListener("click", (e) => toggleSave(item.id, e));
+      el.addEventListener("click", () => openDetail(item.id));
+      return el;
+    }
+
+    function renderHome() {
+      const hero = AESTHETICS.find(a => a.featured) || AESTHETICS[0];
+      const isSaved = state.saved.includes(hero.id);
+      const heroContainer = document.getElementById("heroContainer");
+      const heroBg = hero.image
+        ? `linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0.18)), url('${hero.image}') center/cover no-repeat`
+        : hero.gradient;
+      heroContainer.innerHTML = `
+        <article class="hero-card" style="background:${heroBg}">
+          <span class="hero-badge">✦ FEATURED AESTHETIC</span>
+          <button class="hero-fav" id="heroFavBtn" aria-label="Bookmark">${isSaved ? "♥" : "♡"}</button>
+          <div class="hero-overlay">
+            <h1 class="hero-title">${hero.name}</h1>
+            <p class="hero-desc">${hero.desc}</p>
+            <div class="hero-meta">
+              <span class="pill">${hero.category}</span>
+              <span class="pill">${hero.era}</span>
+              <span class="pill">${hero.moods[0]}</span>
+            </div>
+          </div>
+        </article>
+      `;
+      heroContainer.querySelector(".hero-card").addEventListener("click", () => openDetail(hero.id));
+      document.getElementById("heroFavBtn").addEventListener("click", (e) => toggleSave(hero.id, e));
+
+      // Trending
+      const trendingRow = document.getElementById("trendingRow");
+      trendingRow.innerHTML = "";
+      AESTHETICS.filter(a => a.trending).forEach(a => trendingRow.appendChild(createMiniCard(a)));
+
+      // Recently explored
+      const recentRow = document.getElementById("recentRow");
+      recentRow.innerHTML = "";
+      const recItems = state.recent.map(getById).filter(Boolean);
+      if (recItems.length === 0) {
+        recentRow.innerHTML = `<div class="empty-state glass" style="width:100%;padding:18px;">Tap any aesthetic to build your history.</div>`;
+      } else {
+        recItems.forEach(a => recentRow.appendChild(createMiniCard(a)));
+      }
+
+      // Categories preview
+      const homeCats = document.getElementById("homeCategories");
+      homeCats.innerHTML = "";
+      CATEGORIES.slice(1, 7).forEach(cat => {
+        const c = document.createElement("div");
+        c.className = "cat-card glass";
+        c.innerHTML = `
+          <div class="cat-icon">${cat.icon}</div>
+          <div class="cat-name">${cat.name}</div>
+          <div class="cat-count">100+ styles · Live</div>
+        `;
+        c.addEventListener("click", () => {
+          state.category = cat.id;
+          switchTab("explore");
+          renderExplore();
+          loadLiveCategory(cat.id);
+        });
+        homeCats.appendChild(c);
+      });
+    }
+
+    function renderExplore() {
+      const chips = document.getElementById("categoryChips");
+      chips.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = `chip ${state.category === cat.id ? "active" : ""}`;
+        btn.textContent = `${cat.icon} ${cat.name}`;
+        btn.addEventListener("click", () => {
+          state.category = cat.id;
+          renderExplore();
+          if (cat.id === "All") {
+            // Fetch real live Aesthetics Wiki hero images for all curated cards
+    async function hydrateCuratedImages() {
+      try {
+        const titles = AESTHETICS.map(a => a.name === "Vintage / Retro" ? "Vintage" : a.name).join("|");
+        const data = await fetchWikiJSON({
+          action: "query",
+          titles,
+          redirects: "1",
+          prop: "pageimages",
+          pithumbsize: "600"
+        });
+        const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        let updated = false;
+        pages.forEach(p => {
+          if (!p.thumbnail || !p.thumbnail.source) return;
+          const match = AESTHETICS.find(a =>
+            a.name.toLowerCase() === p.title.toLowerCase() ||
+            (a.name === "Vintage / Retro" && p.title.toLowerCase() === "vintage")
+          );
+          if (match) {
+            match.image = p.thumbnail.source;
+            updated = true;
+          }
+        });
+        if (updated) renderAll();
+      } catch (e) {
+        // Offline fallback keeps gradient + emoji
+      }
+    }
+    hydrateCuratedImages();
+
+    loadLiveExplore();
+          } else {
+            loadLiveCategory(cat.id);
+          }
+        });
+        chips.appendChild(btn);
+      });
+
+      let list = state.category === "All"
+        ? [...AESTHETICS]
+        : AESTHETICS.filter(a => a.category === state.category);
+
+      if (state.sort === "alpha") {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (state.sort === "era") {
+        list.sort((a, b) => a.era.localeCompare(b.era));
+      } else {
+        list.sort((a, b) => (b.trending ? 1 : 0) - (a.trending ? 1 : 0));
+      }
+
+      document.getElementById("exploreCount").textContent = `${list.length} entries`;
+      const grid = document.getElementById("exploreGrid");
+      grid.innerHTML = "";
+      list.forEach(a => grid.appendChild(createGridCard(a)));
+    }
+
+    function renderSearch() {
+      const moodRow = document.getElementById("moodSuggestions");
+      moodRow.innerHTML = "";
+      MOOD_SUGGESTIONS.forEach(m => {
+        const btn = document.createElement("button");
+        btn.className = `chip ${state.query.toLowerCase() === m ? "active" : ""}`;
+        btn.textContent = `#${m}`;
+        btn.addEventListener("click", () => {
+          state.query = m;
+          document.getElementById("searchInput").value = m;
+          document.getElementById("searchClear").style.display = "grid";
+          renderSearch();
+        });
+        moodRow.appendChild(btn);
+      });
+
+      const q = state.query.trim().toLowerCase();
+      const results = !q ? AESTHETICS : AESTHETICS.filter(a =>
+        a.name.toLowerCase().includes(q) ||
+        a.category.toLowerCase().includes(q) ||
+        a.desc.toLowerCase().includes(q) ||
+        a.era.toLowerCase().includes(q) ||
+        a.moods.some(m => m.includes(q)) ||
+        a.symbols.some(s => s.toLowerCase().includes(q)) ||
+        a.fashion.toLowerCase().includes(q)
+      );
+
+      document.getElementById("searchHeading").textContent = q ? `Results for "${state.query}"` : "Discover by Mood";
+      document.getElementById("searchCount").textContent = `${results.length} found`;
+
+      const grid = document.getElementById("searchGrid");
+      grid.innerHTML = "";
+      if (results.length === 0) {
+        grid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">No matching aesthetics found. Try searching <strong>dreamy</strong>, <strong>retro</strong>, or <strong>nature</strong>.</div>`;
+      } else {
+        results.forEach(a => grid.appendChild(createGridCard(a)));
+      }
+    }
+
+    function renderLibrary() {
+      const savedItems = state.saved.map(getById).filter(Boolean);
+      document.getElementById("savedCount").textContent = `${savedItems.length} saved`;
+      const savedGrid = document.getElementById("savedGrid");
+      savedGrid.innerHTML = "";
+      if (savedItems.length === 0) {
+        savedGrid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">No bookmarked aesthetics yet. Tap ♡ on any style to save it here offline.</div>`;
+      } else {
+        savedItems.forEach(a => savedGrid.appendChild(createGridCard(a)));
+      }
+
+      const mb = document.getElementById("moodboardGrid");
+      mb.innerHTML = "";
+      const source = savedItems.length ? savedItems : AESTHETICS.slice(0, 6);
+      source.slice(0, 9).forEach(a => {
+        const tile = document.createElement("div");
+        tile.className = "mood-tile";
+        tile.style.background = a.gradient;
+        tile.innerHTML = `<div style="font-size:24px;margin-bottom:3px;">${a.emoji}</div><div>${a.name}</div>`;
+        tile.addEventListener("click", () => openDetail(a.id));
+        mb.appendChild(tile);
+      });
+    }
+
+    function renderAll() {
+      renderHome();
+      renderExplore();
+      renderSearch();
+      renderLibrary();
+    }
+
+    let currentDetailId = null;
+
+    function openDetail(id, addToHistory = true) {
+      const item = getById(id);
+      if (!item) return;
+      currentDetailId = id;
+
+      if (addToHistory) {
+        state.recent = [id, ...state.recent.filter(r => r !== id)].slice(0, 8);
+        persist();
+        renderHome();
+      }
+
+      const isSaved = state.saved.includes(id);
+      const body = document.getElementById("detailBody");
+      const heroStyle = item.image
+        ? `background: linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.12)), url('${item.image}') center/cover no-repeat;`
+        : `background: ${item.gradient};`;
+      const heroCenter = item.image
+        ? `<span></span>`
+        : `<span style="font-size:52px;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.35));">${item.emoji}</span>`;
+      body.innerHTML = `
+        <div class="sheet-hero" style="${heroStyle}">
+          <div>
+            <div class="sheet-handle"></div>
+            <div class="sheet-top-actions">
+              <button class="hero-fav" style="position:static;" id="closeSheetBtn" aria-label="Close">✕</button>
+              <div style="display:flex;gap:8px;">
+                <button class="hero-fav" style="position:static;" id="shareBtn" aria-label="Share">↗</button>
+                <button class="hero-fav" style="position:static;" id="sheetFavBtn" aria-label="Bookmark">${isSaved ? "♥" : "♡"}</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;">
+            ${heroCenter}
+            <div class="hero-meta">
+              <span class="pill">${item.category}</span>
+              <span class="pill">${item.era}</span>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-content">
+          <h2 class="detail-title">${item.name}</h2>
+          <p class="detail-desc">${item.desc}</p>
+
+          <div class="action-row">
+            <button class="btn-primary" id="sheetSaveWide">${isSaved ? "Saved in Library ♥" : "Save to Library ♡"}</button>
+            <button class="btn-ghost" id="openFullCuratedBtn">Full Article 📖</button>
+          </div>
+
+          <div class="info-block glass">
+            <div class="info-label">Color Palette (tap to copy)</div>
+            <div class="palette-row">
+              ${item.palette.map(hex => `<div class="swatch" style="background:${hex}" data-hex="${hex}">${hex}</div>`).join("")}
+            </div>
+          </div>
+
+          <div class="info-block glass">
+            <div class="info-label">History & Origins</div>
+            <p class="info-text">${item.history}</p>
+          </div>
+
+          <div class="info-block glass">
+            <div class="info-label">Key Characteristics</div>
+            <div class="tag-list">
+              ${item.characteristics.map(c => `<span class="tag">${c}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="info-block glass">
+            <div class="info-label">Fashion & Clothing</div>
+            <p class="info-text">${item.fashion}</p>
+          </div>
+
+          <div class="info-block glass">
+            <div class="info-label">Music & Atmosphere</div>
+            <p class="info-text">${item.music}</p>
+          </div>
+
+          <div class="info-block glass">
+            <div class="info-label">Symbols & Objects</div>
+            <div class="tag-list">
+              ${item.symbols.map(s => `<span class="tag">${s}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="info-block glass">
+            <div class="info-label">Related Aesthetics</div>
+            <div class="tag-list">
+              ${item.related.map(rid => {
+                const r = getById(rid);
+                return r ? `<span class="tag link" data-rel="${r.id}">${r.emoji} ${r.name}</span>` : "";
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("sheetBackdrop").classList.add("open");
+      document.getElementById("detailSheet").classList.add("open");
+      document.getElementById("detailSheet").scrollTop = 0;
+
+      document.getElementById("closeSheetBtn").addEventListener("click", closeDetail);
+      document.getElementById("sheetFavBtn").addEventListener("click", () => toggleSave(id));
+      document.getElementById("sheetSaveWide").addEventListener("click", () => toggleSave(id));
+      const fullCurBtn = document.getElementById("openFullCuratedBtn");
+      if (fullCurBtn) fullCurBtn.addEventListener("click", () => openFullWikiReader(item.name));
+      document.getElementById("shareBtn").addEventListener("click", () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(`${item.name} — ${item.wiki}`).catch(() => {});
+        }
+        showToast("Copied link to clipboard");
+      });
+
+      body.querySelectorAll(".swatch").forEach(sw => {
+        sw.addEventListener("click", () => {
+          const hex = sw.dataset.hex;
+          if (navigator.clipboard) navigator.clipboard.writeText(hex).catch(() => {});
+          showToast(`Copied ${hex}`);
+        });
+      });
+
+      body.querySelectorAll("[data-rel]").forEach(el => {
+        el.addEventListener("click", () => openDetail(el.dataset.rel));
+      });
+    }
+
+    function closeDetail() {
+      const sheet = document.getElementById("detailSheet");
+      sheet.style.transition = "";
+      sheet.style.transform = "";
+      document.getElementById("sheetBackdrop").classList.remove("open");
+      sheet.classList.remove("open");
+      currentDetailId = null;
+    }
+
+    // Smooth touch drag-down to dismiss the detail sheet via handle or top pull
+    (function enableSheetDrag() {
+      const sheet = document.getElementById("detailSheet");
+      let startY = 0;
+      let currentY = 0;
+      let dragging = false;
+
+      sheet.addEventListener("touchstart", (e) => {
+        const onHandle = e.target.closest(".sheet-handle") || e.target.closest(".sheet-hero");
+        if (onHandle && sheet.scrollTop <= 0) {
+          startY = e.touches[0].clientY;
+          currentY = 0;
+          dragging = true;
+          sheet.style.transition = "none";
+        }
+      }, { passive: true });
+
+      sheet.addEventListener("touchmove", (e) => {
+        if (!dragging) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy > 0) {
+          currentY = dy;
+          sheet.style.transform = `translate(-50%, ${dy}px)`;
+        }
+      }, { passive: true });
+
+      sheet.addEventListener("touchend", () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = "";
+        if (currentY > 90) {
+          closeDetail();
+        } else {
+          sheet.style.transform = "";
+        }
+      });
+
+      sheet.addEventListener("click", (e) => {
+        if (e.target.closest(".sheet-handle")) closeDetail();
+      });
+    })();
+
+    function openRandom() {
+      const pick = AESTHETICS[Math.floor(Math.random() * AESTHETICS.length)];
+      openDetail(pick.id);
+    }
+
+    // Event bindings
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll("[data-goto]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.goto));
+    });
+
+    document.querySelectorAll("#sortChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.sort = btn.dataset.sort;
+        document.querySelectorAll("#sortChips .chip").forEach(c => c.classList.toggle("active", c === btn));
+        renderExplore();
+      });
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      persist();
+    });
+
+    document.getElementById("randomTopBtn").addEventListener("click", openRandom);
+    document.getElementById("randomBanner").addEventListener("click", openRandom);
+    document.getElementById("sheetBackdrop").addEventListener("click", closeDetail);
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      state.recent = [];
+      persist();
+      renderHome();
+      showToast("History cleared");
+    });
+
+    document.getElementById("shuffleMoodBtn").addEventListener("click", () => {
+      state.saved.sort(() => Math.random() - 0.5);
+      renderLibrary();
+      showToast("Moodboard shuffled ✨");
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    searchInput.addEventListener("input", (e) => {
+      state.query = e.target.value;
+      searchClear.style.display = state.query ? "grid" : "none";
+      if (state.tab !== "search") switchTab("search");
+      renderSearch();
+    });
+    searchInput.addEventListener("focus", () => {
+      if (state.tab !== "search") {
+        switchTab("search");
+        renderSearch();
+      }
+    });
+    searchClear.addEventListener("click", () => {
+      state.query = "";
+      searchInput.value = "";
+      searchClear.style.display = "none";
+      renderSearch();
+    });
+
+    // Init
+    applyTheme();
+    renderAll();
+
+    // =========================================================================
+    // LIVE AESTHETICS WIKI (FANDOM) API INTEGRATION
+    // =========================================================================
+    const WIKI_API = "https://aesthetics.fandom.com/api.php";
+    let liveSearchTimer = null;
+
+    async function fetchWikiJSON(params) {
+      const url = new URL(WIKI_API);
+      params.format = "json";
+      params.origin = "*";
+      Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+      const res = await fetch(url.toString());
+      if (!res.ok) throw new Error("Network error: " + res.status);
+      return res.json();
+    }
+
+    function createLiveWikiCard(page) {
+      const el = document.createElement("article");
+      el.className = "glass";
+      el.style.borderRadius = "20px";
+      el.style.overflow = "hidden";
+      el.style.cursor = "pointer";
+      const thumb = page.thumbnail && page.thumbnail.source
+        ? `<img src="${page.thumbnail.source}" alt="${page.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" />`
+        : `<span class="card-art-emoji">🌐</span>`;
+      const grad = "linear-gradient(135deg, #2d1b69, #3b82f6, #ec4899)";
+      el.innerHTML = `
+        <div class="card-art" style="background:${grad};height:122px;position:relative;">
+          ${thumb}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${page.title}</div>
+          <div class="card-cat">Live · Aesthetics Wiki</div>
+        </div>
+      `;
+      el.addEventListener("click", () => openLiveDetail(page.title));
+      return el;
+    }
+
+    async function runLiveSearch(query) {
+      const grid = document.getElementById("searchGrid");
+      const countEl = document.getElementById("searchCount");
+      if (!query || query.trim().length < 2) return;
+
+      let liveContainer = document.getElementById("liveWikiSection");
+      if (!liveContainer) {
+        liveContainer = document.createElement("div");
+        liveContainer.id = "liveWikiSection";
+        liveContainer.style.gridColumn = "1 / -1";
+        liveContainer.style.marginTop = "12px";
+        grid.parentNode.appendChild(liveContainer);
+      }
+      liveContainer.innerHTML = `<div class="section-head"><div class="section-title">🌐 Live from Aesthetics Wiki</div><span style="font-size:12px;color:var(--text-muted);">Loading...</span></div>`;
+
+      try {
+        const [data1, data2] = await Promise.all([
+          fetchWikiJSON({
+            action: "query",
+            generator: "search",
+            gsrsearch: query.trim(),
+            gsrlimit: "50",
+            gsroffset: "0",
+            prop: "pageimages",
+            pithumbsize: "400"
+          }),
+          fetchWikiJSON({
+            action: "query",
+            generator: "search",
+            gsrsearch: query.trim(),
+            gsrlimit: "50",
+            gsroffset: "50",
+            prop: "pageimages",
+            pithumbsize: "400"
+          })
+        ]);
+        const seen = new Set();
+        const pages = [];
+        [data1, data2].forEach(d => {
+          const list = d.query && d.query.pages ? Object.values(d.query.pages) : [];
+          list.forEach(p => {
+            if (!seen.has(p.pageid)) {
+              seen.add(p.pageid);
+              pages.push(p);
+            }
+          });
+        });
+        if (pages.length === 0) {
+          liveContainer.innerHTML = `<div class="section-head"><div class="section-title">🌐 Live from Aesthetics Wiki</div><span style="font-size:12px;color:var(--text-muted);">0 online</span></div><div class="empty-state glass">No live articles found for "${query}".</div>`;
+          return;
+        }
+        liveContainer.innerHTML = `<div class="section-head"><div class="section-title">🌐 Live from Aesthetics Wiki</div><span style="font-size:12px;color:var(--text-muted);">${pages.length} online</span></div><div class="grid-2" id="liveWikiGrid"></div>`;
+        const liveGrid = document.getElementById("liveWikiGrid");
+        pages.forEach(p => liveGrid.appendChild(createLiveWikiCard(p)));
+        if (countEl) countEl.textContent = `Local + ${pages.length} live`;
+      } catch (err) {
+        liveContainer.innerHTML = `<div class="empty-state glass">Could not reach Aesthetics Wiki (${err.message}). Showing offline entries.</div>`;
+      }
+    }
+
+    async function openLiveDetail(title) {
+      const body = document.getElementById("detailBody");
+      const wikiUrl = "https://aesthetics.fandom.com/wiki/" + encodeURIComponent(title.replace(/ /g, "_"));
+      body.innerHTML = `
+        <div class="sheet-hero" style="background:linear-gradient(135deg,#2d1b69,#3b82f6,#ec4899)">
+          <div>
+            <div class="sheet-handle"></div>
+            <div class="sheet-top-actions">
+              <button class="hero-fav" style="position:static;" id="closeSheetBtn" aria-label="Close">✕</button>
+              <span class="pill">Live Wiki</span>
+            </div>
+          </div>
+          <div style="font-size:28px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.45);">${title}</div>
+        </div>
+        <div class="sheet-content">
+          <div class="info-block glass"><p class="info-text">Loading live article from Aesthetics Wiki...</p></div>
+        </div>
+      `;
+      document.getElementById("sheetBackdrop").classList.add("open");
+      document.getElementById("detailSheet").classList.add("open");
+      document.getElementById("closeSheetBtn").addEventListener("click", closeDetail);
+
+      try {
+        const data = await fetchWikiJSON({
+          action: "query",
+          titles: title,
+          prop: "pageimages|extracts",
+          exintro: "1",
+          explaintext: "1",
+          pithumbsize: "800"
+        });
+        const page = Object.values(data.query.pages)[0];
+        const heroBg = page.thumbnail && page.thumbnail.source
+          ? `url('${page.thumbnail.source}') center/cover no-repeat`
+          : `linear-gradient(135deg,#2d1b69,#3b82f6,#ec4899)`;
+        const extract = page.extract || "No summary available yet. Open the full Aesthetics Wiki article below.";
+        body.innerHTML = `
+          <div class="sheet-hero" style="background:${heroBg};position:relative;">
+            <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.72),rgba(0,0,0,0.18));"></div>
+            <div style="position:relative;z-index:2;">
+              <div class="sheet-handle"></div>
+              <div class="sheet-top-actions">
+                <button class="hero-fav" style="position:static;" id="closeSheetBtn" aria-label="Close">✕</button>
+                <span class="pill">🌐 Live Article</span>
+              </div>
+            </div>
+            <div style="position:relative;z-index:2;font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.5);">${page.title}</div>
+          </div>
+          <div class="sheet-content">
+            <div class="action-row">
+              <button class="btn-primary" id="openFullLiveBtn">Full Article (Ad-Free) 📖</button>
+              <button class="btn-ghost" id="copyWikiBtn">Copy Link</button>
+            </div>
+            <div class="info-block glass">
+              <div class="info-label">Article Summary (Live)</div>
+              <p class="info-text">${extract.replace(/\n/g, "<br><br>")}</p>
+            </div>
+          </div>
+        `;
+        document.getElementById("closeSheetBtn").addEventListener("click", closeDetail);
+        const fullLiveBtn = document.getElementById("openFullLiveBtn");
+        if (fullLiveBtn) fullLiveBtn.addEventListener("click", () => openFullWikiReader(page.title));
+        document.getElementById("copyWikiBtn").addEventListener("click", () => {
+          if (navigator.clipboard) navigator.clipboard.writeText(wikiUrl).catch(() => {});
+          showToast("Copied Wiki link");
+        });
+      } catch (err) {
+        body.innerHTML = `
+          <div class="sheet-content" style="padding-top:24px;">
+            <div class="info-block glass"><p class="info-text">Could not load live article (${err.message}).</p></div>
+            <a class="btn-primary" style="display:grid;place-items:center;text-decoration:none;" href="${wikiUrl}" target="_blank" rel="noopener">Open in Browser ↗</a>
+          </div>
+        `;
+      }
+    }
+
+    // Hook live search into searchInput
+    searchInput.addEventListener("input", (e) => {
+      clearTimeout(liveSearchTimer);
+      const q = e.target.value.trim();
+      if (q.length >= 2) {
+        liveSearchTimer = setTimeout(() => runLiveSearch(q), 350);
+      } else {
+        const sec = document.getElementById("liveWikiSection");
+        if (sec) sec.innerHTML = "";
+      }
+    });
+
+    // Native Ad-Free Full Article Reader using MediaWiki Parse API
+    async function openFullWikiReader(title) {
+      const body = document.getElementById("detailBody");
+      const matched = AESTHETICS.find(a =>
+        a.name.toLowerCase() === title.toLowerCase() ||
+        (a.name === "Vintage / Retro" && title.toLowerCase() === "vintage")
+      );
+      const readerBg = matched ? matched.gradient : "linear-gradient(135deg,#18181b,#27272a,#3f3f46)";
+
+      body.innerHTML = `
+        <div class="sheet-hero" style="height:120px;background:${readerBg};">
+          <div class="sheet-handle"></div>
+          <div class="sheet-top-actions">
+            <button class="hero-fav" style="position:static;" id="closeSheetBtn" aria-label="Close">✕</button>
+            <span class="pill">✨ Ad-Free Reader</span>
+          </div>
+          <div style="font-size:20px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
+        </div>
+        <div class="sheet-content">
+          <div class="info-block glass"><p class="info-text">Loading clean, ad-free article from Aesthetics Wiki...</p></div>
+        </div>
+      `;
+      document.getElementById("sheetBackdrop").classList.add("open");
+      document.getElementById("detailSheet").classList.add("open");
+      document.getElementById("detailSheet").scrollTop = 0;
+      document.getElementById("closeSheetBtn").addEventListener("click", closeDetail);
+
+      try {
+        const data = await fetchWikiJSON({
+          action: "parse",
+          page: title,
+          prop: "text",
+          redirects: "1"
+        });
+        if (!data.parse || !data.parse.text || !data.parse.text["*"]) {
+          throw new Error("Article content unavailable");
+        }
+        const rawHtml = data.parse.text["*"];
+        const doc = new DOMParser().parseFromString(rawHtml, "text/html");
+        // Strip unwanted elements (ads, maintenance banners, scripts, edit buttons, navboxes, videos)
+        doc.querySelectorAll(
+          "script, style, iframe, video, .mw-editsection, .navbox, .mbox-small, .ambox, .message-box, " +
+          ".notice, .stub, .cleanup, .reference, .mw-empty-elt, .wikia-gallery-caption-edit, .toc, .gallery, " +
+          ".portable-infobox .pi-title, [role='note'], .hatnote"
+        ).forEach(el => el.remove());
+        // Remove Fandom "Needs Work" / "requires improvement" inline boxes
+        doc.querySelectorAll("div, table").forEach(el => {
+          const txt = (el.textContent || "").trim();
+          if (txt.length < 350 && /needs work|requires improvement|please help us by expanding/i.test(txt)) {
+            el.remove();
+          }
+        });
+        // Clean images & links
+        doc.querySelectorAll("img").forEach(img => {
+          const realSrc = img.getAttribute("data-src") || img.getAttribute("src");
+          if (realSrc && realSrc.startsWith("http")) {
+            img.src = realSrc;
+            img.removeAttribute("width");
+            img.removeAttribute("height");
+            img.loading = "lazy";
+          } else {
+            img.remove();
+          }
+        });
+        doc.querySelectorAll("a").forEach(a => {
+          const href = a.getAttribute("href") || "";
+          if (href.startsWith("/wiki/")) {
+            const targetTitle = decodeURIComponent(href.replace("/wiki/", "").replace(/_/g, " "));
+            a.removeAttribute("href");
+            a.style.color = "var(--accent)";
+            a.style.cursor = "pointer";
+            a.style.textDecoration = "underline";
+            a.setAttribute("data-wiki-title", targetTitle);
+          } else {
+            a.style.color = "var(--accent-2)";
+          }
+        });
+        // Render directly in our modern editorial reader
+        const contentWrap = document.createElement("div");
+        contentWrap.className = "reader-article";
+        contentWrap.innerHTML = doc.body.innerHTML;
+
+        body.innerHTML = `
+          <div class="sheet-hero" style="height:120px;background:${readerBg};">
+            <div class="sheet-handle"></div>
+            <div class="sheet-top-actions">
+              <button class="hero-fav" style="position:static;" id="closeSheetBtn" aria-label="Close">✕</button>
+              <span class="pill">✨ Ad-Free Reader</span>
+            </div>
+            <div style="font-size:20px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${data.parse.title || title}</div>
+          </div>
+          <div class="sheet-content" id="readerContentArea"></div>
+        `;
+        const area = document.getElementById("readerContentArea");
+        area.appendChild(contentWrap);
+        // Make internal wiki links navigate cleanly inside our ad-free reader!
+        area.querySelectorAll("[data-wiki-title]").forEach(el => {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            openFullWikiReader(el.getAttribute("data-wiki-title"));
+          });
+        });
+        document.getElementById("closeSheetBtn").addEventListener("click", closeDetail);
+      } catch (err) {
+        body.innerHTML = `
+          <div class="sheet-content" style="padding-top:24px;">
+            <div class="info-block glass"><p class="info-text">Could not load full article (${err.message}).</p></div>
+            <button class="btn-primary" id="closeErrBtn" style="width:100%;">Close</button>
+          </div>
+        `;
+        document.getElementById("closeErrBtn").addEventListener("click", closeDetail);
+      }
+    }
+
+    // Load infinite live Aesthetics Wiki entries for a selected category
+    let liveCatOffset = 0;
+    let liveCatLoading = false;
+    let liveCatSeen = new Set();
+    let liveCatActiveId = null;
+
+    async function appendLiveCategoryBatch() {
+      if (liveCatLoading || !liveCatActiveId) return;
+      const g = document.getElementById("liveExploreGrid");
+      const status = document.getElementById("liveDiscoverStatus");
+      if (!g) return;
+      liveCatLoading = true;
+      if (status) status.textContent = "Loading more...";
+
+      try {
+        const data = await fetchWikiJSON({
+          action: "query",
+          generator: "search",
+          gsrsearch: liveCatActiveId + " aesthetic",
+          gsrlimit: "20",
+          gsroffset: String(liveCatOffset),
+          prop: "pageimages",
+          pithumbsize: "400"
+        });
+        const list = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        let added = 0;
+        list.forEach(p => {
+          if (!liveCatSeen.has(p.pageid)) {
+            liveCatSeen.add(p.pageid);
+            g.appendChild(createLiveWikiCard(p));
+            added++;
+          }
+        });
+        liveCatOffset += 20;
+        // If search runs out of exact category matches, seamlessly continue with random live wiki discovery!
+        if (list.length < 5) {
+          const rnd = await fetchWikiJSON({
+            action: "query",
+            generator: "random",
+            grnnamespace: "0",
+            grnlimit: "12",
+            prop: "pageimages",
+            pithumbsize: "400"
+          });
+          const rndList = rnd.query && rnd.query.pages ? Object.values(rnd.query.pages) : [];
+          rndList.forEach(p => {
+            if (!liveCatSeen.has(p.pageid)) {
+              liveCatSeen.add(p.pageid);
+              g.appendChild(createLiveWikiCard(p));
+            }
+          });
+        }
+        if (status) status.textContent = `${liveCatSeen.size} loaded · scroll for more`;
+        const countEl = document.getElementById("exploreCount");
+        if (countEl) countEl.textContent = `${liveCatSeen.size} live in ${liveCatActiveId}`;
+      } catch (e) {
+        if (status) status.textContent = "Could not load more — tap Refresh ↻";
+      } finally {
+        liveCatLoading = false;
+      }
+    }
+
+    function loadLiveCategory(catId) {
+      const exploreView = document.getElementById("view-explore");
+      liveCatActiveId = catId;
+      liveCatOffset = 0;
+      liveCatSeen = new Set();
+      let sec = document.getElementById("liveExploreSection");
+      if (!sec) {
+        sec = document.createElement("div");
+        sec.id = "liveExploreSection";
+        exploreView.appendChild(sec);
+      }
+      if (liveDiscoverObserver) liveDiscoverObserver.disconnect();
+      sec.innerHTML = `
+        <div class="section-head">
+          <div class="section-title">🌐 ${catId} (Infinite Live)</div>
+          <button class="section-action" id="refreshCatBtn">Refresh ↻</button>
+        </div>
+        <div class="grid-2" id="liveExploreGrid"></div>
+        <div id="liveDiscoverSentinel" style="text-align:center;padding:18px 8px;color:var(--text-muted);font-size:12px;">
+          <span id="liveDiscoverStatus">Loading endless ${catId} feed...</span>
+        </div>
+      `;
+      document.getElementById("refreshCatBtn").addEventListener("click", () => loadLiveCategory(catId));
+
+      const sentinel = document.getElementById("liveDiscoverSentinel");
+      if ("IntersectionObserver" in window) {
+        liveDiscoverObserver = new IntersectionObserver((entries) => {
+          if (entries.some(e => e.isIntersecting) && state.tab === "explore" && state.category !== "All") {
+            appendLiveCategoryBatch();
+          }
+        }, { rootMargin: "320px" });
+        liveDiscoverObserver.observe(sentinel);
+      }
+      appendLiveCategoryBatch();
+    }
+
+    // Infinite-scroll Live Discovery (Aesthetics Wiki)
+    let liveDiscoverLoading = false;
+    let liveDiscoverSeen = new Set();
+    let liveDiscoverObserver = null;
+
+    async function appendLiveDiscoveryBatch() {
+      if (liveDiscoverLoading) return;
+      const g = document.getElementById("liveExploreGrid");
+      const status = document.getElementById("liveDiscoverStatus");
+      if (!g) return;
+      liveDiscoverLoading = true;
+      if (status) status.textContent = "Loading more...";
+
+      try {
+        const data = await fetchWikiJSON({
+          action: "query",
+          generator: "random",
+          grnnamespace: "0",
+          grnlimit: "12",
+          prop: "pageimages",
+          pithumbsize: "400"
+        });
+        const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        let added = 0;
+        pages.forEach(p => {
+          if (!liveDiscoverSeen.has(p.pageid)) {
+            liveDiscoverSeen.add(p.pageid);
+            g.appendChild(createLiveWikiCard(p));
+            added++;
+          }
+        });
+        if (status) status.textContent = `${liveDiscoverSeen.size} discovered · scroll for more`;
+        const countEl = document.getElementById("exploreCount");
+        if (countEl) countEl.textContent = `${AESTHETICS.length} curated · ${liveDiscoverSeen.size} live`;
+      } catch (e) {
+        if (status) status.textContent = "Could not load more — tap Refresh ↻";
+      } finally {
+        liveDiscoverLoading = false;
+      }
+    }
+
+    function loadLiveExplore() {
+      const exploreView = document.getElementById("view-explore");
+      liveDiscoverSeen = new Set();
+      let sec = document.getElementById("liveExploreSection");
+      if (!sec) {
+        sec = document.createElement("div");
+        sec.id = "liveExploreSection";
+        exploreView.appendChild(sec);
+      }
+      sec.innerHTML = `
+        <div class="section-head">
+          <div class="section-title">🌐 Live Discovery (Aesthetics Wiki)</div>
+          <button class="section-action" id="refreshLiveBtn">Refresh ↻</button>
+        </div>
+        <div class="grid-2" id="liveExploreGrid"></div>
+        <div id="liveDiscoverSentinel" style="text-align:center;padding:18px 8px;color:var(--text-muted);font-size:12px;">
+          <span id="liveDiscoverStatus">Loading endless feed...</span>
+        </div>
+      `;
+      document.getElementById("refreshLiveBtn").addEventListener("click", loadLiveExplore);
+
+      if (liveDiscoverObserver) liveDiscoverObserver.disconnect();
+      const sentinel = document.getElementById("liveDiscoverSentinel");
+      if ("IntersectionObserver" in window) {
+        liveDiscoverObserver = new IntersectionObserver((entries) => {
+          if (entries.some(e => e.isIntersecting) && state.tab === "explore") {
+            appendLiveDiscoveryBatch();
+          }
+        }, { rootMargin: "320px" });
+        liveDiscoverObserver.observe(sentinel);
+      }
+
+      appendLiveDiscoveryBatch();
+    }
+
+    window.addEventListener("scroll", () => {
+      if (state.tab !== "explore") return;
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 400) {
+        if (state.category === "All") {
+          appendLiveDiscoveryBatch();
+        } else {
+          appendLiveCategoryBatch();
+        }
+      }
+    }, { passive: true });
+
+    // Fetch real live Aesthetics Wiki hero images for all curated cards
+    async function hydrateCuratedImages() {
+      try {
+        const titles = AESTHETICS.map(a => a.name === "Vintage / Retro" ? "Vintage" : a.name).join("|");
+        const data = await fetchWikiJSON({
+          action: "query",
+          titles,
+          redirects: "1",
+          prop: "pageimages",
+          pithumbsize: "600"
+        });
+        const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+        let updated = false;
+        pages.forEach(p => {
+          if (!p.thumbnail || !p.thumbnail.source) return;
+          const match = AESTHETICS.find(a =>
+            a.name.toLowerCase() === p.title.toLowerCase() ||
+            (a.name === "Vintage / Retro" && p.title.toLowerCase() === "vintage")
+          );
+          if (match) {
+            match.image = p.thumbnail.source;
+            updated = true;
+          }
+        });
+        if (updated) renderAll();
+      } catch (e) {
+        // Offline fallback keeps gradient + emoji
+      }
+    }
+    hydrateCuratedImages();
+
+    loadLiveExplore();
+  </script>
+</body>
+</html>
