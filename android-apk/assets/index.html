@@ -1365,6 +1365,7 @@
     // Persistent State
     const STORAGE_KEYS = {
       saved: "aw_saved_v1",
+      savedLive: "aw_saved_live_v1",
       recent: "aw_recent_v1",
       theme: "aw_theme_v1"
     };
@@ -1375,14 +1376,34 @@
       sort: "popular",
       query: "",
       saved: safeParseJSON(safeStorage.get(STORAGE_KEYS.saved, '["cottagecore","vaporwave","dreamcore"]'), ["cottagecore", "vaporwave", "dreamcore"]),
+      savedLive: safeParseJSON(safeStorage.get(STORAGE_KEYS.savedLive, '[]'), []),
       recent: safeParseJSON(safeStorage.get(STORAGE_KEYS.recent, '["dark-academia","y2k"]'), ["dark-academia", "y2k"]),
       theme: safeStorage.get(STORAGE_KEYS.theme, "dark") === "light" ? "light" : "dark"
     };
 
     function persist() {
       safeStorage.set(STORAGE_KEYS.saved, JSON.stringify(state.saved));
+      safeStorage.set(STORAGE_KEYS.savedLive, JSON.stringify(state.savedLive));
       safeStorage.set(STORAGE_KEYS.recent, JSON.stringify(state.recent));
       safeStorage.set(STORAGE_KEYS.theme, state.theme);
+    }
+
+    function isLiveSaved(title) {
+      return state.savedLive.some(x => x.title === title);
+    }
+
+    function toggleSaveLive(title, image) {
+      const idx = state.savedLive.findIndex(x => x.title === title);
+      if (idx >= 0) {
+        state.savedLive.splice(idx, 1);
+        showToast("Removed from Library");
+      } else {
+        state.savedLive.unshift({ title, image: image || null });
+        showToast("Saved to Library ♡");
+      }
+      persist();
+      renderLibrary();
+      return idx < 0;
     }
 
     function showToast(msg) {
@@ -1647,13 +1668,21 @@
 
     function renderLibrary() {
       const savedItems = state.saved.map(getById).filter(Boolean);
-      document.getElementById("savedCount").textContent = `${savedItems.length} saved`;
+      const liveItems = state.savedLive || [];
+      const total = savedItems.length + liveItems.length;
+      document.getElementById("savedCount").textContent = `${total} saved`;
       const savedGrid = document.getElementById("savedGrid");
       savedGrid.innerHTML = "";
-      if (savedItems.length === 0) {
+      if (total === 0) {
         savedGrid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">No bookmarked aesthetics yet. Tap ♡ on any style to save it here offline.</div>`;
       } else {
         savedItems.forEach(a => savedGrid.appendChild(createGridCard(a)));
+        liveItems.forEach(item => {
+          savedGrid.appendChild(createLiveWikiCard({
+            title: item.title,
+            thumbnail: item.image ? { source: item.image } : null
+          }));
+        });
       }
 
       const mb = document.getElementById("moodboardGrid");
@@ -2079,6 +2108,8 @@
           ? `url('${page.thumbnail.source}') center/cover no-repeat`
           : `linear-gradient(135deg,#2d1b69,#3b82f6,#ec4899)`;
         const extract = page.extract || "No summary available yet. Open the full Aesthetics Wiki article below.";
+        const liveImg = page.thumbnail && page.thumbnail.source ? page.thumbnail.source : null;
+        const savedNow = isLiveSaved(page.title);
         body.innerHTML = `
           <div class="sheet-hero" style="background:${heroBg};position:relative;">
             <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.72),rgba(0,0,0,0.18));"></div>
@@ -2086,15 +2117,18 @@
               <div class="sheet-handle"></div>
               <div class="sheet-top-actions">
                 <button class="hero-fav" style="position:static;" id="closeSheetBtn" aria-label="Close">✕</button>
-                <span class="pill">🌐 Live Article</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button class="hero-fav" style="position:static;" id="copyWikiBtn" aria-label="Copy link">↗</button>
+                  <button class="hero-fav" style="position:static;" id="liveFavBtn" aria-label="Save">${savedNow ? "♥" : "♡"}</button>
+                </div>
               </div>
             </div>
             <div style="position:relative;z-index:2;font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.5);">${page.title}</div>
           </div>
           <div class="sheet-content">
             <div class="action-row">
-              <button class="btn-primary" id="openFullLiveBtn">Full Article (Ad-Free) 📖</button>
-              <button class="btn-ghost" id="copyWikiBtn">Copy Link</button>
+              <button class="btn-primary" id="liveSaveWide">${savedNow ? "Saved in Library ♥" : "Save to Library ♡"}</button>
+              <button class="btn-ghost" id="openFullLiveBtn">Full Article 📖</button>
             </div>
             <div class="info-block glass">
               <div class="info-label">Article Summary (Live)</div>
@@ -2105,6 +2139,15 @@
         document.getElementById("closeSheetBtn").addEventListener("click", closeDetail);
         const fullLiveBtn = document.getElementById("openFullLiveBtn");
         if (fullLiveBtn) fullLiveBtn.addEventListener("click", () => openFullWikiReader(page.title));
+        const syncLiveSaveUI = () => {
+          const isNow = toggleSaveLive(page.title, liveImg);
+          const wide = document.getElementById("liveSaveWide");
+          const fav = document.getElementById("liveFavBtn");
+          if (wide) wide.textContent = isNow ? "Saved in Library ♥" : "Save to Library ♡";
+          if (fav) fav.textContent = isNow ? "♥" : "♡";
+        };
+        document.getElementById("liveSaveWide").addEventListener("click", syncLiveSaveUI);
+        document.getElementById("liveFavBtn").addEventListener("click", syncLiveSaveUI);
         document.getElementById("copyWikiBtn").addEventListener("click", () => {
           if (navigator.clipboard) navigator.clipboard.writeText(wikiUrl).catch(() => {});
           showToast("Copied Wiki link");
