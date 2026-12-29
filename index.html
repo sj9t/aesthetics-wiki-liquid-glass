@@ -1617,6 +1617,7 @@
           document.getElementById("searchInput").value = m;
           document.getElementById("searchClear").style.display = "grid";
           renderSearch();
+          runLiveSearch(m);
         });
         moodRow.appendChild(btn);
       });
@@ -1633,12 +1634,12 @@
       );
 
       document.getElementById("searchHeading").textContent = q ? `Results for "${state.query}"` : "Discover by Mood";
-      document.getElementById("searchCount").textContent = `${results.length} found`;
+      document.getElementById("searchCount").textContent = `${results.length} curated`;
 
       const grid = document.getElementById("searchGrid");
       grid.innerHTML = "";
-      if (results.length === 0) {
-        grid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">No matching aesthetics found. Try searching <strong>dreamy</strong>, <strong>retro</strong>, or <strong>nature</strong>.</div>`;
+      if (results.length === 0 && !q) {
+        grid.innerHTML = `<div class="empty-state glass" style="grid-column:1/-1;">Try searching <strong>dreamy</strong>, <strong>retro</strong>, or <strong>nature</strong>.</div>`;
       } else {
         results.forEach(a => grid.appendChild(createGridCard(a)));
       }
@@ -1913,9 +1914,13 @@
       }
     });
     searchClear.addEventListener("click", () => {
+      clearTimeout(liveSearchTimer);
+      liveSearchReqId++;
       state.query = "";
       searchInput.value = "";
       searchClear.style.display = "none";
+      const sec = document.getElementById("liveWikiSection");
+      if (sec) sec.innerHTML = "";
       renderSearch();
     });
 
@@ -1928,6 +1933,7 @@
     // =========================================================================
     const WIKI_API = "https://aesthetics.fandom.com/api.php";
     let liveSearchTimer = null;
+    let liveSearchReqId = 0;
 
     async function fetchWikiJSON(params) {
       const url = new URL(WIKI_API);
@@ -1966,6 +1972,7 @@
       const grid = document.getElementById("searchGrid");
       const countEl = document.getElementById("searchCount");
       if (!query || query.trim().length < 2) return;
+      const reqId = ++liveSearchReqId;
 
       let liveContainer = document.getElementById("liveWikiSection");
       if (!liveContainer) {
@@ -1975,7 +1982,7 @@
         liveContainer.style.marginTop = "12px";
         grid.parentNode.appendChild(liveContainer);
       }
-      liveContainer.innerHTML = `<div class="section-head"><div class="section-title">🌐 Live from Aesthetics Wiki</div><span style="font-size:12px;color:var(--text-muted);">Loading...</span></div>`;
+      liveContainer.innerHTML = `<div class="section-head"><div class="section-title">🌐 Live from Aesthetics Wiki</div><span style="font-size:12px;color:var(--text-muted);">Searching...</span></div>`;
 
       try {
         const [data1, data2] = await Promise.all([
@@ -1998,16 +2005,29 @@
             pithumbsize: "400"
           })
         ]);
+        if (reqId !== liveSearchReqId) return; // ignore stale response
         const seen = new Set();
         const pages = [];
-        [data1, data2].forEach(d => {
+        const qLower = query.trim().toLowerCase();
+        [data1, data2].forEach((d, batchIdx) => {
           const list = d.query && d.query.pages ? Object.values(d.query.pages) : [];
+          // Sort by MediaWiki's search relevance index (NOT pageid!)
+          list.sort((a, b) => (a.index ?? 999) - (b.index ?? 999));
           list.forEach(p => {
             if (!seen.has(p.pageid)) {
               seen.add(p.pageid);
+              p._rank = (p.index ?? 999) + (batchIdx * 50);
               pages.push(p);
             }
           });
+        });
+        // Boost exact match and title-contains matches straight to the top
+        pages.sort((a, b) => {
+          const at = (a.title || "").toLowerCase();
+          const bt = (b.title || "").toLowerCase();
+          const aScore = at === qLower ? -10000 : at.startsWith(qLower) ? -5000 : at.includes(qLower) ? -2000 : 0;
+          const bScore = bt === qLower ? -10000 : bt.startsWith(qLower) ? -5000 : bt.includes(qLower) ? -2000 : 0;
+          return (aScore - bScore) || (a._rank - b._rank);
         });
         if (pages.length === 0) {
           liveContainer.innerHTML = `<div class="section-head"><div class="section-title">🌐 Live from Aesthetics Wiki</div><span style="font-size:12px;color:var(--text-muted);">0 online</span></div><div class="empty-state glass">No live articles found for "${query}".</div>`;
@@ -2016,8 +2036,9 @@
         liveContainer.innerHTML = `<div class="section-head"><div class="section-title">🌐 Live from Aesthetics Wiki</div><span style="font-size:12px;color:var(--text-muted);">${pages.length} online</span></div><div class="grid-2" id="liveWikiGrid"></div>`;
         const liveGrid = document.getElementById("liveWikiGrid");
         pages.forEach(p => liveGrid.appendChild(createLiveWikiCard(p)));
-        if (countEl) countEl.textContent = `Local + ${pages.length} live`;
+        if (countEl) countEl.textContent = `${pages.length} live results`;
       } catch (err) {
+        if (reqId !== liveSearchReqId) return;
         liveContainer.innerHTML = `<div class="empty-state glass">Could not reach Aesthetics Wiki (${err.message}). Showing offline entries.</div>`;
       }
     }
